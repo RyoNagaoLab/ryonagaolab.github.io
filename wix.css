@@ -1,0 +1,50 @@
+/* 閲覧時だけ重ね、編集画面とスクリプト無効時は全項目を表示する。 */
+.nwStory {
+  width:min(1140px,90%);margin:auto;padding:clamp(2rem,3.4vw,3.5rem) 0 2rem;
+  color:var(--ink);border-bottom:1px solid var(--line);
+}
+.nwStory.is-ready {display:grid;grid-template-columns:minmax(0,1fr)}
+.nwPage {
+  display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;
+  gap:5%;padding-inline:0;
+}
+.nwStory:not(.is-ready) .nwPage + .nwPage {margin-top:2rem}
+.is-ready .nwPage {grid-area:1/1;transition:opacity 380ms ease-in-out}
+.nwPage[aria-hidden="true"] {opacity:0;pointer-events:none;user-select:none}
+.nwPage h2 {font-size:clamp(1.75rem,2.85vw,2.5rem);margin:0 0 .4em;line-height:1.4;color:var(--deep)}
+.nwPage h2:before {content:"";display:block;width:2.5rem;height:1px;background:var(--gold);margin-bottom:.6em}
+.nwPage p {font-size:clamp(1rem,1.35vw,1.125rem);margin:0 0 .6em;line-height:1.8;text-wrap:balance}
+.nwPage a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.nwArt {
+  display:flex;align-items:center;justify-content:center;gap:3%;margin:0;
+  height:clamp(216px,21vw,280px);min-width:0;
+}
+.nwArt img {width:100%;height:100%;min-width:0;max-width:420px;object-fit:contain}
+.nwArt img:not(:only-child) {width:48%}
+.nwCtrl {
+  display:flex;align-items:center;justify-content:center;gap:clamp(6px,1vw,14px);
+  margin-top:1rem;font-size:.9375rem;font-variant-numeric:tabular-nums;
+}
+.nwCtrl span {min-width:3.5em;text-align:center;font-weight:700}
+.nwCtrl button {
+  background:transparent;color:var(--green);min-height:44px;min-width:44px;
+  border:1px solid var(--line);border-radius:2px;padding:4px .6rem;font-weight:700;
+}
+.nwCtrl button:last-child {min-width:6.5em;border-color:var(--gold)}
+.nwCtrl button:hover {background:var(--green);color:white}
+.nwSpot{float:right;clear:right;width:clamp(180px,34%,340px);margin:4px 0 22px 32px}
+.nwSpot img{width:100%;height:auto;border-radius:0}
+.nwSpot~h2,.nwSpot~h3,.nwSpot~figure{clear:both}
+.panel:has(>.nwSpot)::after,.nwSpotEnd{display:block;content:"";clear:both}
+
+@media (max-width:720px) {
+  .nwPage {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:1.2rem;padding:0;text-align:center}
+  .nwPage h2 {font-size:clamp(1.375rem,6.4vw,1.75rem)}
+  .nwPage h2:before {margin-inline:auto}
+  .nwArt {grid-row:1;height:clamp(180px,56vw,260px)}
+  .nwCtrl {margin-top:.75rem}
+  .nwSpot {float:none;width:min(90%,340px);margin:1rem auto 1.5rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .is-ready .nwPage {transition:none}
+}
