@@ -34,22 +34,33 @@ function publicationYears(group, records, year, query, apply) {
   const other = document.getElementById("other");
   const archive = heading => [...heading.parentElement.querySelectorAll("details")].map(node => {
     const summary = node.querySelector("summary").textContent.trim();
-    return {node, y: years.find(y => summary.startsWith(label(y)))};
+    if (node.classList.contains("always-open")) {
+      node.open = true;
+      node.querySelector("summary").addEventListener("click", event => event.preventDefault());
+    }
+    return {node, y: node.dataset.yearKey || years.find(y => summary.startsWith(label(y)))};
   });
   const historyItems = archive(counts);
   const otherItems = archive(other);
   // 旧サイトの Total は掲載時点の累計。投稿・査読状況とは分けて残す。
-  const status = document.createElement("h2");
+  const status = document.getElementById("publication-status") || document.createElement("h2");
   status.id = "publication-status";
-  status.textContent = "掲載状況（当時の記録）";
+  if (!status.textContent) status.textContent = "掲載状況（当時の記録）";
   counts.before(status);
-  const submissions = historyItems.filter(({node}) => !/^Total\b/i.test((node.querySelector("p") || node).textContent.trim()));
+  const statusNote = counts.parentElement.querySelector(".status-description");
+  if (statusNote) counts.before(statusNote);
+  const submissions = historyItems.filter(({node}) => node.dataset.archive ? node.dataset.archive === "status" : !/^Total\b/i.test((node.querySelector("p") || node).textContent.trim()) && ![...(node.querySelector("p") || node).querySelectorAll("span")].some(span => /^\d+$/.test(span.textContent.trim())));
   for (const {node, y} of submissions) {
     counts.before(node);
-    if (y) node.querySelector("summary").textContent = label(y) + "の投稿・査読状況";
+    if (y && !node.dataset.initial) node.querySelector("summary").textContent = label(y) + "の投稿・査読状況";
   }
-  counts.textContent = "論文数集計";
-  const auto = counts.nextElementSibling;
+  if (!counts.classList.contains("archive-heading")) counts.textContent = "論文数集計";
+  let auto = counts.nextElementSibling;
+  if (!auto || !auto.matches("p.muted:not(.counts-description)")) {
+    auto = document.createElement("p");
+    auto.className = "muted";
+    counts.after(auto);
+  }
   const countsLink = document.querySelector('.shortcuts a[href="#counts"]');
   const otherLink = document.querySelector('.shortcuts a[href="#other"]');
   let previous;
@@ -59,10 +70,14 @@ function publicationYears(group, records, year, query, apply) {
     for (const [key, button] of buttons) button.setAttribute("aria-pressed", String(key === current));
     for (const item of [...historyItems, ...otherItems]) {
       item.node.hidden = !!current && current !== item.y;
-      if (previous !== y) item.node.open = !!current && !item.node.hidden;
+      if (previous !== y) {
+        const initial = item.node.dataset.initial;
+        item.node.open = initial ? initial === "open" : !!current && !item.node.hidden;
+      }
     }
     previous = y;
     status.hidden = submissions.every(item => item.node.hidden);
+    if (statusNote) statusNote.hidden = status.hidden;
     other.parentElement.hidden = otherItems.every(item => item.node.hidden);
     if (otherLink) otherLink.hidden = other.parentElement.hidden;
     if (countsLink) countsLink.href = status.hidden ? "#counts" : "#publication-status";
